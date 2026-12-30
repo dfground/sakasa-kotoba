@@ -36,8 +36,12 @@ with sync_playwright() as pw:
         pg.wait_for_selector("#bar"); t = time.time(); look(pg, name + "_show")
         for i in range(5):
             word = pg.inner_text("#board")
-            pg.wait_for_selector("[data-a=stop]")
-            if i == 0: assert 2.8 < time.time() - t < 3.8, time.time() - t
+            pg.wait_for_selector("[data-a=rec]")
+            if i == 0:
+                assert 2.8 < time.time() - t < 3.8, time.time() - t
+                look(pg, name + "_answer"); pg.wait_for_timeout(700)
+            assert pg.evaluate("!stream && !rec"), "押す前に録音が始まった"
+            pg.click("[data-a=rec]"); pg.wait_for_selector("[data-a=stop]")
             assert pg.inner_text("#board") != word
             pg.wait_for_timeout(500)
             if i == 0: look(pg, name + "_rec")
@@ -53,7 +57,7 @@ with sync_playwright() as pw:
 
     # 読み上げ、戻るボタン、画面を離れたとき
     pg = page(mic, 360, 740, FAKE)
-    pg.click('#ask [data-i="1"]'); pg.click("#start"); pg.wait_for_selector("[data-a=stop]"); assert pg.evaluate("window.said")
+    pg.click('#ask [data-i="1"]'); pg.click("#start"); pg.click("[data-a=rec]"); pg.wait_for_selector("[data-a=stop]"); assert pg.evaluate("window.said")
     pg.evaluate("appPause()"); assert pg.evaluate("!stream && !rec"); pg.click("[data-a=rec]"); pg.wait_for_selector("[data-a=stop]")
     assert pg.evaluate("appBack()") and pg.is_visible("#home") and not pg.evaluate("appBack()"); assert pg.evaluate("!stream")
     # 言葉の追加、再起動後も残る、消せる
@@ -69,6 +73,6 @@ with sync_playwright() as pw:
 
     # マイクなし・読み上げなしでも最後まで進める
     b = launch(); pg = page(b, 360, 740); assert pg.is_disabled('#ask [data-i="1"]')
-    pg.click("#start"); pg.wait_for_selector("[data-a=open]"); look(pg, "nomic"); pg.click("[data-a=open]"); pg.click("[data-a=yes]"); assert not pg.errs, pg.errs
+    pg.click("#start"); pg.click("[data-a=rec]"); pg.wait_for_selector("[data-a=open]"); look(pg, "nomic"); pg.click("[data-a=open]"); pg.click("[data-a=yes]"); assert not pg.errs, pg.errs
     b.close()
 print("OK")

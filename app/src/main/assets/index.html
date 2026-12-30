@@ -149,9 +149,8 @@ function home(){
  $('tts').hidden=canTalk();
  $('own').innerHTML=own.map((w,i)=>`<button data-i="${i}" aria-label="${esc(w)}を消す">${esc(w)} ×</button>`).join('');
 }
-async function begin(){
- const my=++gen;mic=mic0;
- await openMic();closeMic();if(my!==gen)return; // 最初にマイクの許可をもらっておく
+function begin(){
+ mic=mic0;
  let p=shuf(pool(C.lv));if(!p.length)return;
  while(p.length<N)p=p.concat(shuf(pool(C.lv)));
  S={phase:'show',qs:p.slice(0,N),i:0,res:[],again:false};
@@ -179,15 +178,18 @@ function show(){
 }
 window.onSpeech=(id,st)=>{if(onTalk)onTalk(id,st)};
 window.onTtsReady=()=>{if(S.phase==='home')home()};
-async function answer(){
- const my=++gen;hush();S.phase='answer';prog();board('うしろから いうと?','msg');
- $('panel').innerHTML='<p>じゅんび中</p>';
+function answer(){
+ gen++;hush();S.phase='answer';prog();board('うしろから いうと?','msg');drawAnswer();
+}
+// 「ろくおんする」を押したときだけマイクを開く。初回はここで許可を聞かれる
+async function startRec(){
+ const my=++gen;$('panel').innerHTML='<p>じゅんび中</p>';
  await openMic();if(my!==gen){closeMic();return}
  if(live())record();else drawAnswer();
 }
 const AGAIN='<div style="margin-top:10px;text-align:center"><button data-a="again">もういちど おぼえる</button></div>';
 function drawAnswer(){
- $('panel').innerHTML=mic?`<p>うしろから 声に出して言ってね</p><button class="go" data-a="rec">ろくおんする</button>${AGAIN}`
+ $('panel').innerHTML=mic?`<p>ボタンを押してから、うしろから言ってね</p><button class="go" data-a="rec">ろくおんする</button>${AGAIN}`
  :`<p>${esc(note||'マイクが使えません。')}</p><p>声に出して言ってから、答えを見てね</p><button class="go" data-a="open">こたえを見る</button>${AGAIN}`;
 }
 function record(){
@@ -217,7 +219,7 @@ function end(){
  <div class="two">${up||down?'<button data-a="retry">おなじ ながさで</button>':''}<button data-a="home" ${up||down?'':'style="grid-column:1/-1"'}>せってい</button></div>`;
 }
 const act={again(){hush();S.again=true;show()},stop(){if(rec)rec.stop()},open:openVoice,play,yes(){judge(true)},no(){judge(false)},
- rec:answer,
+ rec:startRec,
  retry:begin,up(){C.lv++;save();begin()},down(){C.lv--;save();begin()},home};
 $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(b)act[b.dataset.a]()});
 $('home').addEventListener('click',e=>{
