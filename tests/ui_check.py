@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     mic = launch("--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream")
     for name, w, h in [("phone", 360, 740), ("portrait", 800, 1232), ("landscape", 1280, 752)]:
         pg = page(mic, w, h, FAKE); look(pg, name + "_home")
-        pg.click('#lv [data-i="6"]'); pg.click("#start")
+        pg.click('#lv [data-i="5"]'); pg.click("#start")
         pg.wait_for_selector("#bar"); t = time.time(); look(pg, name + "_show")
         for i in range(5):
             word = pg.inner_text("#board")
@@ -52,22 +52,27 @@ with sync_playwright() as pw:
                 pg.wait_for_function("player.currentTime > 0.05")
             assert pg.evaluate("!stream"), "マイクが開いたまま"
             pg.click("[data-a=yes]" if i else "[data-a=no]")
-        assert "4もん せいかい" in pg.inner_text("#board"); look(pg, name + "_end")
+        assert "4問 正解" in pg.inner_text("#board"); look(pg, name + "_end")
         assert not pg.errs, pg.errs; pg.context.close()
 
     # 読み上げ、戻るボタン、画面を離れたとき
     pg = page(mic, 360, 740, FAKE)
-    pg.click('#ask [data-i="1"]'); pg.click("#start"); pg.click("[data-a=rec]"); pg.wait_for_selector("[data-a=stop]"); assert pg.evaluate("window.said")
+    pg.click("summary >> nth=0"); look(pg, "settings"); pg.click('#ask [data-i="1"]'); pg.click("#start"); pg.click("[data-a=rec]"); pg.wait_for_selector("[data-a=stop]"); assert pg.evaluate("window.said")
     pg.evaluate("appPause()"); assert pg.evaluate("!stream && !rec"); pg.click("[data-a=rec]"); pg.wait_for_selector("[data-a=stop]")
     assert pg.evaluate("appBack()") and pg.is_visible("#home") and not pg.evaluate("appBack()"); assert pg.evaluate("!stream")
     # 言葉の追加、再起動後も残る、消せる
-    pg.click("text=じぶんの言葉をついか")
+    pg.click("text=自分の言葉を追加")
     pg.fill("#draft", "漢字"); pg.click("#addf button"); assert "ひらがな" in pg.inner_text("#addmsg")
     pg.fill("#draft", "ねずみのおうち"); pg.click("#addf button"); pg.reload()
     assert pg.evaluate("own.length") == 1; pg.click("#start"); pg.wait_for_function("window.said==='ねずみのおうち'"); pg.click("#quit")
-    pg.click("text=じぶんの言葉をついか"); look(pg, "own"); pg.click("#own button"); assert pg.evaluate("localStorage['sakasa.words.v1']") == '{"v":1,"words":[]}'
+    pg.click("text=自分の言葉を追加"); look(pg, "own"); pg.click("#own button"); assert pg.evaluate("localStorage['sakasa.words.v1']") == '{"v":1,"words":[]}'
+    # 前の版の設定(レベルの番号)を、近い長さに移す。移したあとは二度と動かさない
+    for old, new in [('{"lv":1,"ask":"see","kanji":true}', "0"), ('{"lv":4}', "1"), ('{"lv":6}', "5")]:
+        pg.evaluate("t => localStorage['sakasa.settings.v1']=t", old); pg.reload()
+        pg.click("#start"); pg.click("#quit"); assert pg.get_attribute('#lv [aria-pressed=true]', "data-i") == new, (old, new)
+    pg.click('#lv [data-i="1"]'); pg.reload(); assert pg.get_attribute('#lv [aria-pressed=true]', "data-i") == "1"
     # 読めないデータは上書きしない
-    pg.evaluate("localStorage['sakasa.words.v1']='{broken'"); pg.reload(); pg.click("text=じぶんの言葉をついか")
+    pg.evaluate("localStorage['sakasa.words.v1']='{broken'"); pg.reload(); pg.click("text=自分の言葉を追加")
     pg.fill("#draft", "てすと"); pg.click("#addf button"); assert pg.evaluate("localStorage['sakasa.words.v1']") == "{broken"
     assert not pg.errs, pg.errs; mic.close()
 

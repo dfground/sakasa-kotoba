@@ -4,16 +4,16 @@
 <title>さかさことば</title>
 <style>
 @font-face{font-family:"Mochiy Pop One";src:url(mochiy.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"Mochiy Pop One";src:url(mochiy-latin.woff2) format("woff2");font-display:swap;unicode-range:U+20-7E}
 :root{color-scheme:light;--sky:#f7805a;--hill:#d9503f;--sun:#ffd65c;--bg:#fffaf5;--ink:#321426;--soft:#fde3d6;--btn:#321426;--on:#fff;--ok:#0b6e58;--ng:#b3201f}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:500 17px/1.6 sans-serif;overflow-x:clip}
-h1,h2,.big,button{font-family:"Mochiy Pop One",sans-serif;font-weight:400}
-button,input,select{font-size:16px;color:inherit}
-button{min-height:46px;border:0;border-radius:14px;padding:8px 16px;background:var(--soft);cursor:pointer;touch-action:manipulation}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:500 20px/1.55 sans-serif;overflow-x:clip}
+h1{font-family:"Mochiy Pop One",sans-serif;font-weight:400}
+h2,.big,button{font-family:sans-serif;font-weight:700}
+button,input,select{font-size:20px;color:inherit}
+button{min-height:58px;border:0;border-radius:14px;padding:8px 16px;background:var(--soft);cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
-.go{background:var(--btn);color:var(--on);font-size:20px;min-height:58px;width:100%}
+.go{background:var(--btn);color:var(--on);font-size:26px;min-height:76px;width:100%}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
@@ -24,8 +24,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ok);outline-off
 #quit{position:absolute;right:max(16px,calc(50% - 310px));top:12px;background:var(--bg)}
 #bat{transform-origin:200px 0;animation:sw 4s ease-in-out infinite alternate}
 @keyframes sw{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
-#board{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(92%,620px);min-height:84px;display:grid;place-items:center;text-align:center;background:var(--bg);border-radius:18px;padding:10px 14px;font-size:clamp(24px,7vw,38px);line-height:1.3;box-shadow:0 6px 0 var(--hill);word-break:break-all}
-#board.long{font-size:clamp(20px,5.6vw,34px)}#board.msg{font-size:20px}
+#board{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(92%,620px);min-height:92px;display:grid;place-items:center;text-align:center;background:var(--bg);border-radius:18px;padding:10px 14px;font-size:clamp(32px,10vw,52px);line-height:1.3;box-shadow:0 6px 0 var(--hill);word-break:break-all}
+#board.long{font-size:clamp(28px,8vw,44px)}#board.msg{font-size:24px}
+#board,#play p{text-wrap:balance}
+#scene.play{height:246px}#scene.play>svg{top:-54px}#scene.play h1{top:16px}
 </style>
 <header id="scene">
 <svg viewBox="0 0 400 300" aria-hidden="true">
@@ -55,37 +57,39 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ok);outline-off
 main{max-width:652px;margin:auto;padding:20px 16px 48px}
 fieldset{border:0;margin:0 0 18px;padding:0}
 legend{font-weight:700;padding:0;margin-bottom:6px}
-.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
 .pick button{padding:6px 4px}
 .pick [aria-pressed=true]{background:var(--sun);color:#321426;box-shadow:inset 0 0 0 3px #321426}
 .pick button:disabled{opacity:.45}
-small{font-size:14px;display:block;margin-top:6px}
+#lv{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+small{font-size:17px;display:block;margin-top:6px}
 details{margin-top:22px;border-top:2px solid var(--soft);padding-top:10px}
-summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}
+summary{font-weight:700;min-height:58px;display:flex;align-items:center;cursor:pointer}
 form{display:flex;gap:8px;flex-wrap:wrap}
-input{flex:1 1 200px;min-height:52px;border:3px solid var(--ink);border-radius:14px;background:var(--bg);padding:6px 14px;font:700 18px sans-serif}
+input{flex:1 1 200px;min-height:52px;border:3px solid var(--ink);border-radius:14px;background:var(--bg);padding:6px 14px;font:700 22px sans-serif}
+summary::after{content:"";width:12px;height:12px;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg);margin-left:12px}details[open]>summary::after{transform:rotate(-135deg)}
 #own{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 </style>
 <main>
 <section id="home">
-<fieldset><legend>ながさ</legend><div class="pick" id="lv"></div></fieldset>
-<fieldset><legend>もんだい</legend><div class="pick" id="ask"></div><small id="tts" hidden>この端末では日本語の読み上げが使えません。</small></fieldset>
+<fieldset><legend>言葉の長さ</legend><div class="pick" id="lv"></div></fieldset>
 <button class="go" id="start">はじめる</button>
-<details><summary>こまかい設定</summary>
-<fieldset><legend>文章の見せかた</legend><div class="pick" id="kanji"></div><small>漢字にすると、読みを考えながら逆さにするので難しくなります。</small></fieldset>
+<details><summary>設定</summary>
+<fieldset><legend>問題の出し方</legend><div class="pick" id="ask"></div><small id="tts" hidden>この端末では日本語の読み上げが使えません。</small></fieldset>
+<fieldset><legend>文字の見せ方</legend><div class="pick" id="kanji"></div><small>漢字にすると、読みを考えながら逆さにするので難しくなります。</small></fieldset>
 </details>
-<details><summary>じぶんの言葉をついか</summary>
-<form id="addf"><input id="draft" maxlength="24" autocomplete="off" aria-label="ついかする言葉" placeholder="ひらがなで 2もじから"><button>ついか</button></form>
+<details><summary>自分の言葉を追加</summary>
+<form id="addf"><input id="draft" maxlength="24" autocomplete="off" aria-label="追加する言葉" placeholder="ひらがなで"><button>追加</button></form>
 <small id="addmsg">家族の名前や好きなものなど。追加した言葉は、押すと消えます。</small><div id="own"></div></details>
-<p id="ver" style="text-align:center;font-size:14px;margin:26px 0 0"></p>
+<p id="ver" style="text-align:center;font-size:16px;margin:26px 0 0"></p>
 </section>
 
 <style>
 #prog{display:flex;gap:8px;justify-content:center;margin-bottom:16px}
-#prog i{width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-style:normal;font-weight:700}
+#prog i{width:40px;height:40px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-style:normal;font-weight:700}
 #prog .now{box-shadow:inset 0 0 0 3px var(--ink)}#prog .ok{background:var(--ok);color:var(--bg)}#prog .ng{background:var(--ng);color:var(--bg)}
 .row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 16px}
-.row b{width:42px;height:48px;border-radius:10px;border:3px dashed var(--ink);display:grid;place-items:center;font-size:24px}
+.row b{width:41px;height:54px;border-radius:10px;border:3px dashed var(--ink);display:grid;place-items:center;font-size:29px}
 .row b.f{border-style:solid}.row b.bad{background:var(--ng);border-color:var(--ng);color:var(--bg)}.row b.good{border-color:var(--ok);border-style:solid}
 #bar{height:14px;border-radius:7px;background:var(--soft);overflow:hidden;margin:14px 0}
 #bar::after{content:"";display:block;height:100%;background:var(--btn);transform-origin:left;animation:run 3s linear forwards}
@@ -93,10 +97,10 @@ input{flex:1 1 200px;min-height:52px;border:3px solid var(--ink);border-radius:1
 .live{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;color:var(--ng)}
 .live::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--ng);animation:bl 1s infinite alternate}
 @keyframes bl{to{opacity:.25}}
-.yes{background:var(--sun);color:#321426}.two button{min-height:58px;font-size:18px}
+.yes{background:var(--sun);color:#321426}.two button{min-height:76px;font-size:22px;padding:8px 4px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
 #play p{text-align:center;margin:0 0 8px}
-#play h2{text-align:center;margin:0 0 12px;font-size:26px;line-height:1.15}
+#play h2{text-align:center;margin:0 0 12px;font-size:28px;line-height:1.25}
 .okc{color:var(--ok)}.ngc{color:var(--ng)}
 </style>
 <section id="play" hidden><div id="prog"></div><div id="panel"></div></section>
@@ -106,7 +110,7 @@ input{flex:1 1 200px;min-height:52px;border:3px solid var(--ink);border-radius:1
 <script>
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const OPT={ask:[['see','みる'],['hear','きく'],['both','みる+きく']],kanji:[[false,'ひらがな'],[true,'漢字まじり']]};
+const OPT={ask:[['see','見る'],['hear','聞く'],['both','見て聞く']],kanji:[[false,'ひらがな'],[true,'漢字まじり']]};
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const app=window.Android,SEE=3000,MAXREC=30000,N=5;
 const mic0=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
@@ -115,10 +119,13 @@ const canTalk=()=>{try{return app.canSpeak()}catch(e){return false}};
 const hush=()=>{onTalk=null;try{app.stopSpeak()}catch(e){}if(rec){const x=rec;rec=null;x.onstop=null;if(x.state!=='inactive')x.stop()}closeMic()};
 // 保存: 追加した言葉と設定を別のキーに分ける。読めない言葉データは上書きせず、保存を止めて残す
 const WKEY='sakasa.words.v1',SKEY='sakasa.settings.v1';
-let C={lv:1,ask:'see',kanji:false},own=[],loadFailed=false;
-try{Object.assign(C,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
+let C={lv:0,ask:'see',kanji:false},own=[],loadFailed=false;
+let SAVED=false;
+try{const o=JSON.parse(localStorage.getItem(SKEY)||'null');if(o){SAVED='lv' in o;Object.assign(C,o)}}catch(e){}
 try{const t=localStorage.getItem(WKEY);if(t!==null){const d=JSON.parse(t);if(d.v!==1||!Array.isArray(d.words)||!d.words.every(w=>typeof w==='string'))throw 0;own=d.words}}catch(e){loadFailed=true}
-if(!LV[C.lv]||(C.lv===7&&!own.length))C.lv=1;
+// 前の版(lvVer なし)の番号は、近い長さに移す: 2から5もじ、6から7、8から10、11いじょう、じぶんの
+if(C.lvVer!==2){if(SAVED&&C.lv>=0)C.lv=[0,0,0,0,1,3,5,OWN][C.lv];C.lvVer=2}
+if(!LV[C.lv]||(C.lv===OWN&&!own.length))C.lv=0;
 const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(C))}catch(e){}};
 const saveOwn=a=>{if(loadFailed)return false;try{localStorage.setItem(WKEY,JSON.stringify({v:1,words:a}));own=a;return true}catch(e){return false}};
 let S={phase:'home',qs:[],i:0,res:[],again:false};
@@ -135,7 +142,7 @@ async function openMic(){
  catch(e){mic=false;note=e.name==='NotAllowedError'?'マイクが許可されていません。端末の設定の「アプリ」で「さかさ」を選び、権限のマイクを許可してください。':'マイクが使えません。'}
  opening=false;
 }
-const pool=n=>n===7?own.map(k=>({k,j:k})):wordsOf(n);
+const pool=n=>n===OWN?own.map(k=>({k,j:k})):wordsOf(n);
 const board=(t,c='')=>{$('board').className='big '+c;$('board').textContent=t};
 const q=()=>S.qs[S.i];
 const shown=()=>C.kanji?q().j:q().k;
@@ -143,8 +150,8 @@ const shown=()=>C.kanji?q().j:q().k;
 function home(){
  gen++;hush();forget();
  S.phase='home';$('home').hidden=false;$('play').hidden=true;$('quit').hidden=true;
- board('「ねこ」は「こね」');
- $('lv').innerHTML=LV.map((l,i)=>`<button data-i="${i}" aria-pressed="${C.lv===i}" ${i===7&&!own.length?'disabled':''}>${l[0]}</button>`).join('');
+ board('「ねこ」は「こね」','msg');$('scene').className='';
+ $('lv').innerHTML=LV.map((l,i)=>i===OWN&&!own.length?'':`<button data-i="${i}" aria-pressed="${C.lv===i}">${l[0]}</button>`).join('');
  for(const g in OPT)$(g).innerHTML=OPT[g].map(([v,t],i)=>`<button data-g="${g}" data-i="${i}" aria-pressed="${C[g]===v}" ${g==='ask'&&i&&!canTalk()?'disabled':''}>${t}</button>`).join('');
  $('tts').hidden=canTalk();
  $('own').innerHTML=own.map((w,i)=>`<button data-i="${i}" aria-label="${esc(w)}を消す">${esc(w)} ×</button>`).join('');
@@ -157,6 +164,7 @@ function begin(){
  show();scrollTo(0,0);
 }
 function prog(){
+ $('scene').className='play';
  $('home').hidden=true;$('play').hidden=false;$('quit').hidden=false;
  $('prog').innerHTML=S.qs.map((_,i)=>i<S.res.length?`<i class="${S.res[i]?'ok':'ng'}">${S.res[i]?'○':'×'}</i>`:`<i class="${i===S.i?'now':''}">${i+1}</i>`).join('');
 }
@@ -165,13 +173,13 @@ function show(){
  S.phase='show';forget();prog();
  const see=()=>board(shown(),len>8?'long':'');
  const ask=canTalk()?C.ask:'see';
- $('panel').innerHTML=ask==='hear'?'<p>おぼえてね</p>':'<p>3秒で おぼえてね</p><div id="bar"></div>';
+ $('panel').innerHTML=ask==='hear'?'<p>覚えてください</p>':'<p>3秒で覚えてください</p><div id="bar"></div>';
  const later=t=>setTimeout(()=>{if(my===gen)answer()},t);
- if(ask!=='hear')see();else board('よくきいてね','msg');
+ if(ask!=='hear')see();else board('よく聞いてください','msg');
  if(ask==='see'){later(ms);return}
-  if(ask==='both')setTimeout(()=>{if(my===gen)board('おぼえたかな?','msg')},SEE);
+  if(ask==='both')setTimeout(()=>{if(my===gen)board('覚えましたか?','msg')},SEE);
  const t0=Date.now();let begun=false;
- const fall=()=>{if(my!==gen||begun)return;begun=true;see();$('panel').querySelector('p').textContent='音が出ないので文字で出します';later(ms)};
+ const fall=()=>{if(my!==gen||begun)return;begun=true;see();$('panel').querySelector('p').textContent='音が出ないので、文字で出します';later(ms)};
  const done=()=>{if(my===gen)later(ask==='both'?Math.max(0,ms-(Date.now()-t0)):500)};
  onTalk=(id,st)=>{if(id!==my||my!==gen)return;if(st==='start')begun=true;else if(st==='done'){begun=true;done()}else fall()};
  app.speak(q().j,my);setTimeout(fall,4000);
@@ -179,18 +187,18 @@ function show(){
 window.onSpeech=(id,st)=>{if(onTalk)onTalk(id,st)};
 window.onTtsReady=()=>{if(S.phase==='home')home()};
 function answer(){
- gen++;hush();S.phase='answer';prog();board('うしろから いうと?','msg');drawAnswer();
+ gen++;hush();S.phase='answer';prog();board('逆さまに言うと?','msg');drawAnswer();
 }
-// 「ろくおんする」を押したときだけマイクを開く。初回はここで許可を聞かれる
+// 「録音する」を押したときだけマイクを開く。初回はここで許可を聞かれる
 async function startRec(){
- const my=++gen;$('panel').innerHTML='<p>じゅんび中</p>';
+ const my=++gen;$('panel').innerHTML='<p>準備中</p>';
  await openMic();if(my!==gen){closeMic();return}
  if(live())record();else drawAnswer();
 }
-const AGAIN='<div style="margin-top:10px;text-align:center"><button data-a="again">もういちど おぼえる</button></div>';
+const AGAIN='<div style="margin-top:10px;text-align:center"><button data-a="again">もう一度覚える</button></div>';
 function drawAnswer(){
- $('panel').innerHTML=mic?`<p>ボタンを押してから、うしろから言ってね</p><button class="go" data-a="rec">ろくおんする</button>${AGAIN}`
- :`<p>${esc(note||'マイクが使えません。')}</p><p>声に出して言ってから、答えを見てね</p><button class="go" data-a="open">こたえを見る</button>${AGAIN}`;
+ $('panel').innerHTML=mic?`<p>押してから言ってください</p><button class="go" data-a="rec">録音する</button>${AGAIN}`
+ :`<p>${esc(note||'マイクが使えません。')}</p><p>声に出して言ってから、答えを見てください</p><button class="go" data-a="open">答えを見る</button>${AGAIN}`;
 }
 function record(){
  const my=gen,parts=[];let x;
@@ -198,7 +206,7 @@ function record(){
  catch(e){mic=false;note='録音を始められませんでした。';return drawAnswer()}
  rec=x;
  x.onstop=()=>{if(rec===x)rec=null;closeMic();if(my!==gen)return;forget();if(parts.length){voice=URL.createObjectURL(new Blob(parts,{type:x.mimeType}));player.src=voice}openVoice();if(voice)play()};
- $('panel').innerHTML=`<p class="live">ろくおん中</p><p>うしろから 声に出して言ってね</p><button class="go" data-a="stop">いいおわった</button>${AGAIN}`;
+ $('panel').innerHTML=`<p class="live">録音中</p><p>逆さまに言ってください</p><button class="go" data-a="stop">言い終わった</button>${AGAIN}`;
  setTimeout(()=>{if(rec===x)x.stop()},MAXREC);
 }
 function play(){player.currentTime=0;player.play().catch(()=>{})}
@@ -209,14 +217,14 @@ function judge(ok){
 function next(){if(S.i>=N-1)return end();S.i++;S.again=false;show()}
 function openVoice(){
  S.phase='open';prog();board(q().k,[...q().k].length>8?'long':'');
- $('panel').innerHTML=`<p>ただしい こたえ</p><div class="row">${[...rev(q().k)].map(c=>`<b class="good">${esc(c)}</b>`).join('')}</div>${voice?'<button class="go" data-a="play">じぶんの声を きく</button>':''}<p style="margin-top:18px">合っていた?</p><div class="two"><button data-a="no">× まちがえた</button><button class="yes" data-a="yes">○ いえた</button></div>`;
+ $('panel').innerHTML=`<p>正しい答え</p><div class="row">${[...rev(q().k)].map(c=>`<b class="good">${esc(c)}</b>`).join('')}</div>${voice?'<button class="go" data-a="play">自分の声を聞く</button>':''}<p style="margin-top:12px">合っていましたか?</p><div class="two"><button data-a="no">× 違った</button><button class="yes" data-a="yes">○ 言えた</button></div>`;
 }
 function end(){
- S.phase='end';forget();prog();const c=S.res.filter(Boolean).length,up=C.lv<6&&c>=4,down=C.lv>0&&C.lv<7&&c<=1;
- board(`${N}もん中 ${c}もん せいかい`,'msg');
- $('panel').innerHTML=`<h2>${c===N?'ぜんもん せいかい!':up?'つぎの ながさに すすめるよ':c>=4?'よくできました!':down?'みじかい言葉で ならしてみよう':'もういちど やってみよう'}</h2>
- ${up||down?`<button class="go" data-a="${up?'up':'down'}">${LV[C.lv+(up?1:-1)][0]}に ちょうせん</button>`:'<button class="go" data-a="retry">もう5もん</button>'}
- <div class="two">${up||down?'<button data-a="retry">おなじ ながさで</button>':''}<button data-a="home" ${up||down?'':'style="grid-column:1/-1"'}>せってい</button></div>`;
+ S.phase='end';forget();prog();const c=S.res.filter(Boolean).length,up=C.lv<OWN-1&&c>=4,down=C.lv>0&&C.lv<OWN&&c<=1;
+ board(`${N}問中 ${c}問 正解`,'msg');
+ $('panel').innerHTML=`<h2>${c===N?'全問正解です!':up?'次の長さに進めます':c>=4?'よくできました!':down?'短い言葉で慣らしましょう':'もう一度やってみましょう'}</h2>
+ ${up||down?`<button class="go" data-a="${up?'up':'down'}">${LV[C.lv+(up?1:-1)][0]}に挑戦</button>`:'<button class="go" data-a="retry">もう5問</button>'}
+ <div class="two">${up||down?'<button data-a="retry">同じ長さで</button>':''}<button data-a="home" ${up||down?'':'style="grid-column:1/-1"'}>最初の画面</button></div>`;
 }
 const act={again(){hush();S.again=true;show()},stop(){if(rec)rec.stop()},open:openVoice,play,yes(){judge(true)},no(){judge(false)},
  rec:startRec,
@@ -224,22 +232,22 @@ const act={again(){hush();S.again=true;show()},stop(){if(rec)rec.stop()},open:op
 $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(b)act[b.dataset.a]()});
 $('home').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.dataset.i===undefined)return;const i=+b.dataset.i,p=b.parentNode.id;
- if(p==='lv')C.lv=i;else if(p==='own'){saveOwn(own.filter((_,j)=>j!==i));if(!own.length&&C.lv===7)C.lv=1}else C[b.dataset.g]=OPT[b.dataset.g][i][0];
+ if(p==='lv')C.lv=i;else if(p==='own'){saveOwn(own.filter((_,j)=>j!==i));if(!own.length&&C.lv===OWN)C.lv=0}else C[b.dataset.g]=OPT[b.dataset.g][i][0];
  save();home();
 });
 $('addf').addEventListener('submit',e=>{
  e.preventDefault();const w=kana($('draft').value),m=$('addmsg');
- if(!/^[ぁ-ゖー]{2,}$/.test(w)){m.textContent='ひらがなで2もじ以上にしてください。';return}
+ if(!/^[ぁ-ゖー]{2,}$/.test(w)){m.textContent='ひらがなで2文字以上にしてください。';return}
  if(own.includes(w)){m.textContent='もう入っています。';return}
  if(!saveOwn(own.concat(w))){m.textContent=loadFailed?'保存されている言葉を読めないため、追加を止めています。':'保存できませんでした。';return}
- C.lv=7;save();$('draft').value='';home();m.textContent=`「${w}」をついかしました。ながさは「じぶんの」になっています。`;
+ C.lv=OWN;save();$('draft').value='';home();m.textContent=`「${w}」を追加しました。「自分の言葉」で出ます。`;
 });
 $('start').addEventListener('click',begin);$('quit').addEventListener('click',home);
 
 // 戻るボタン: 遊んでいる途中なら最初の画面へ
 window.appBack=()=>{if(S.phase==='home')return false;home();return true};
-// 画面を離れたとき: 録音を捨てて止め、戻ったら「ろくおんする」から続ける
-window.appPause=()=>{player.pause();if(opening||(S.phase!=='show'&&S.phase!=='answer'))return;gen++;hush();S.phase='answer';prog();board('うしろから いうと?','msg');drawAnswer()};
+// 画面を離れたとき: 録音を捨てて止め、戻ったら「録音する」から続ける
+window.appPause=()=>{player.pause();if(opening||(S.phase!=='show'&&S.phase!=='answer'))return;gen++;hush();S.phase='answer';prog();board('逆さまに言うと?','msg');drawAnswer()};
 try{$('ver').textContent='v'+app.getVersion()}catch(e){$('ver').textContent='開発用'}
 if(loadFailed)$('addmsg').textContent='保存されている言葉を読めません。データは消さずに残しています。';
 home();
