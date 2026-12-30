@@ -62,6 +62,7 @@ legend{font-weight:700;padding:0;margin-bottom:6px}
 .pick [aria-pressed=true]{background:var(--sun);color:#321426;box-shadow:inset 0 0 0 3px #321426}
 .pick button:disabled{opacity:.45}
 #lv{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+#board small{font-size:20px;margin:0;font-weight:500}
 small{font-size:17px;display:block;margin-top:6px}
 details{margin-top:22px;border-top:2px solid var(--soft);padding-top:10px}
 summary{font-weight:700;min-height:58px;display:flex;align-items:center;cursor:pointer}
@@ -72,11 +73,11 @@ summary::after{content:"";width:12px;height:12px;border:solid var(--ink);border-
 </style>
 <main>
 <section id="home">
-<fieldset><legend>言葉の長さ</legend><div class="pick" id="lv"></div></fieldset>
+<fieldset><legend>言葉の長さ(読みの文字数)</legend><div class="pick" id="lv"></div></fieldset>
 <button class="go" id="start">はじめる</button>
 <details><summary>設定</summary>
 <fieldset><legend>問題の出し方</legend><div class="pick" id="ask"></div><small id="tts" hidden>この端末では日本語の読み上げが使えません。</small></fieldset>
-<fieldset><legend>文字の見せ方</legend><div class="pick" id="kanji"></div><small>漢字にすると、読みを考えながら逆さにするので難しくなります。</small></fieldset>
+<fieldset><legend>文字の見せ方</legend><div class="pick" id="kanji"></div><small>ひらがなは、後ろから読むだけで答えられるので、簡単になります。</small></fieldset>
 </details>
 <details><summary>自分の言葉を追加</summary>
 <form id="addf"><input id="draft" maxlength="24" autocomplete="off" aria-label="追加する言葉" placeholder="ひらがなで"><button>追加</button></form>
@@ -110,7 +111,7 @@ summary::after{content:"";width:12px;height:12px;border:solid var(--ink);border-
 <script>
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const OPT={ask:[['see','見る'],['hear','聞く'],['both','見て聞く']],kanji:[[false,'ひらがな'],[true,'漢字まじり']]};
+const OPT={ask:[['see','見る'],['hear','聞く'],['both','見て聞く']],kanji:[[true,'漢字'],[false,'ひらがな']]};
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const app=window.Android,SEE=3000,MAXREC=30000,N=5;
 const mic0=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
@@ -119,12 +120,14 @@ const canTalk=()=>{try{return app.canSpeak()}catch(e){return false}};
 const hush=()=>{onTalk=null;try{app.stopSpeak()}catch(e){}if(rec){const x=rec;rec=null;x.onstop=null;if(x.state!=='inactive')x.stop()}closeMic()};
 // 保存: 追加した言葉と設定を別のキーに分ける。読めない言葉データは上書きせず、保存を止めて残す
 const WKEY='sakasa.words.v1',SKEY='sakasa.settings.v1';
-let C={lv:0,ask:'see',kanji:false},own=[],loadFailed=false;
+let C={lv:0,ask:'see',kanji:true},own=[],loadFailed=false;
 let SAVED=false;
 try{const o=JSON.parse(localStorage.getItem(SKEY)||'null');if(o){SAVED='lv' in o;Object.assign(C,o)}}catch(e){}
 try{const t=localStorage.getItem(WKEY);if(t!==null){const d=JSON.parse(t);if(d.v!==1||!Array.isArray(d.words)||!d.words.every(w=>typeof w==='string'))throw 0;own=d.words}}catch(e){loadFailed=true}
 // 前の版(lvVer なし)の番号は、近い長さに移す: 2から5もじ、6から7、8から10、11いじょう、じぶんの
-if(C.lvVer!==2){if(SAVED&&C.lv>=0)C.lv=[0,0,0,0,1,3,5,OWN][C.lv];C.lvVer=2}
+if(C.lvVer!==2&&C.lvVer!==3&&SAVED&&C.lv>=0)C.lv=[0,0,0,0,1,3,5,OWN][C.lv];
+// lvVer 3 から漢字が基本。前の版のひらがなは初期設定だっただけなので、一度だけ漢字に切り替える
+if(C.lvVer!==3){C.kanji=true;C.lvVer=3}
 if(!LV[C.lv]||(C.lv===OWN&&!own.length))C.lv=0;
 const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(C))}catch(e){}};
 const saveOwn=a=>{if(loadFailed)return false;try{localStorage.setItem(WKEY,JSON.stringify({v:1,words:a}));own=a;return true}catch(e){return false}};
@@ -169,9 +172,9 @@ function prog(){
  $('prog').innerHTML=S.qs.map((_,i)=>i<S.res.length?`<i class="${S.res[i]?'ok':'ng'}">${S.res[i]?'○':'×'}</i>`:`<i class="${i===S.i?'now':''}">${i+1}</i>`).join('');
 }
 function show(){
- const my=++gen,len=[...q().k].length,ms=SEE;
+ const my=++gen,ms=SEE;
  S.phase='show';forget();prog();
- const see=()=>board(shown(),len>8?'long':'');
+ const see=()=>board(shown(),shown().length>8?'long':'');
  const ask=canTalk()?C.ask:'see';
  $('panel').innerHTML=ask==='hear'?'<p>覚えてください</p>':'<p>3秒で覚えてください</p><div id="bar"></div>';
  const later=t=>setTimeout(()=>{if(my===gen)answer()},t);
@@ -216,7 +219,8 @@ function judge(ok){
 }
 function next(){if(S.i>=N-1)return end();S.i++;S.again=false;show()}
 function openVoice(){
- S.phase='open';prog();board(q().k,[...q().k].length>8?'long':'');
+ S.phase='open';prog();board(shown(),shown().length>8?'long':'');
+ if(shown()!==q().k){const y=document.createElement('small');y.textContent=q().k;$('board').append(y)}
  $('panel').innerHTML=`<p>正しい答え</p><div class="row">${[...rev(q().k)].map(c=>`<b class="good">${esc(c)}</b>`).join('')}</div>${voice?'<button class="go" data-a="play">自分の声を聞く</button>':''}<p style="margin-top:12px">合っていましたか?</p><div class="two"><button data-a="no">× 違った</button><button class="yes" data-a="yes">○ 言えた</button></div>`;
 }
 function end(){

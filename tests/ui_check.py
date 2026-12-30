@@ -35,18 +35,19 @@ with sync_playwright() as pw:
         pg.click('#lv [data-i="5"]'); pg.click("#start")
         pg.wait_for_selector("#bar"); t = time.time(); look(pg, name + "_show")
         for i in range(5):
-            word = pg.inner_text("#board")
+            word, seen = pg.evaluate("[q().k, q().j]"); assert pg.inner_text("#board") == seen != word
             pg.wait_for_selector("[data-a=rec]")
             if i == 0:
                 assert 2.8 < time.time() - t < 3.8, time.time() - t
                 look(pg, name + "_answer"); pg.wait_for_timeout(700)
             assert pg.evaluate("!stream && !rec"), "押す前に録音が始まった"
             pg.click("[data-a=rec]"); pg.wait_for_selector("[data-a=stop]")
-            assert pg.inner_text("#board") != word
+            assert seen not in pg.inner_text("#board")
             pg.wait_for_timeout(500)
             if i == 0: look(pg, name + "_rec")
             pg.click("[data-a=stop]"); pg.wait_for_selector("[data-a=play]")
             assert "".join(pg.locator(".row b").all_inner_texts()) == word[::-1]
+            assert pg.inner_text("#board").split() == [seen, word]
             if i == 0:
                 look(pg, name + "_open"); pg.click("[data-a=play]")
                 pg.wait_for_function("player.currentTime > 0.05")
@@ -71,6 +72,11 @@ with sync_playwright() as pw:
         pg.evaluate("t => localStorage['sakasa.settings.v1']=t", old); pg.reload()
         pg.click("#start"); pg.click("#quit"); assert pg.get_attribute('#lv [aria-pressed=true]', "data-i") == new, (old, new)
     pg.click('#lv [data-i="1"]'); pg.reload(); assert pg.get_attribute('#lv [aria-pressed=true]', "data-i") == "1"
+    # 前の版のひらがなは一度だけ漢字に切り替え、そのあと選んだひらがなは残す。長さは動かさない
+    pg.evaluate("localStorage['sakasa.settings.v1']='{\"lv\":3,\"kanji\":false,\"lvVer\":2}'"); pg.reload()
+    assert pg.evaluate("C.kanji && C.lv") == 3
+    pg.click("summary >> nth=0"); pg.click('#kanji [data-i="1"]'); pg.reload(); assert pg.evaluate("!C.kanji && C.lv") == 3
+    pg.click("#start"); assert pg.inner_text("#board") == pg.evaluate("q().k"); pg.click("#quit")
     # 読めないデータは上書きしない
     pg.evaluate("localStorage['sakasa.words.v1']='{broken'"); pg.reload(); pg.click("text=自分の言葉を追加")
     pg.fill("#draft", "てすと"); pg.click("#addf button"); assert pg.evaluate("localStorage['sakasa.words.v1']") == "{broken"
