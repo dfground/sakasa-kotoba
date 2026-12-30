@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 夕日の前で逆さにぶら下がるこうもり。108dp の安全領域(中央66dp)に収める -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FFD65C" android:pathData="M22,54 a32,32 0 1,0 64,0 a32,32 0 1,0 -64,0 Z" />
+    <path android:fillColor="#54264A" android:pathData="M54,22 C36,22 31,38 36,54 L72,54 C77,38 72,22 54,22 Z" />
+    <path android:fillColor="#8A4A70" android:pathData="M54,24 C44,30 43,44 54,56 C65,44 64,30 54,24 Z" />
+    <path android:fillColor="#54264A" android:pathData="M38,64 L34,85 L48,76 Z M70,64 L74,85 L60,76 Z" />
+    <path android:fillColor="#54264A" android:pathData="M36,62 a18,16 0 1,0 36,0 a18,16 0 1,0 -36,0 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M41.500,64 a5.500,5.500 0 1,0 11,0 a5.500,5.500 0 1,0 -11,0 Z M55.500,64 a5.500,5.500 0 1,0 11,0 a5.500,5.500 0 1,0 -11,0 Z" />
+    <path android:fillColor="#22101F" android:pathData="M45,65 a2.800,2.800 0 1,0 5.600,0 a2.800,2.800 0 1,0 -5.600,0 Z M57.400,65 a2.800,2.800 0 1,0 5.600,0 a2.800,2.800 0 1,0 -5.600,0 Z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="1.800" android:strokeLineCap="round" android:pathData="M49,54 Q54,50 59,54" />
+</vector>

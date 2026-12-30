@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">さかさことば</string>
+    <!-- ホーム画面用。全角4文字を超えると途中で切れる -->
+    <string name="short_name">さかさ</string>
+</resources>
